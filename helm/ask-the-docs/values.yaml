@@ -1,0 +1,48 @@
+# Images are the ones built by the ask-the-docs CI pipeline (GHCR).
+imagePullSecrets: []
+
+seedSecretName: ask-the-docs-secrets   # kubectl create secret generic ... --from-literal=OPENROUTER_API_KEY=...
+
+services:
+  web:
+    image: ghcr.io/joshbarros/ask-the-docs-web
+    tag: latest
+    replicas: 2
+    port: 3000
+    probePath: /
+    env:
+      API_URL: "http://ask-the-docs-api:8000"
+      NODE_ENV: "production"
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: 500m, memory: 512Mi}
+  api:
+    image: ghcr.io/joshbarros/ask-the-docs-api
+    tag: latest
+    replicas: 2
+    port: 8000
+    probePath: /health
+    env:
+      OPENROUTER_MODEL: "deepseek/deepseek-chat"
+      CHUNKING: "fixed"
+      CHUNK_SIZE: "600"
+      OVERLAP: "100"
+      RERANK_ENABLED: "0"
+    secretEnv: true
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {cpu: 1000m, memory: 1Gi}
+
+ingress:
+  enabled: true
+  className: traefik
+  host: ask.josuebarros.com
+  tls:
+    enabled: true
+    secretName: ask-the-docs-tls
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70

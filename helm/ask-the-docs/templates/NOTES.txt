@@ -1,0 +1,15 @@
+Get the app URL:
+  https://{{ .Values.ingress.host }}
+
+1) Create the API secret (once):
+   kubectl create secret generic {{ .Values.seedSecretName }} \
+     -n {{ .Release.Namespace }} \
+     --from-literal=OPENROUTER_API_KEY=sk-or-...
+
+2) Install/upgrade:
+   helm upgrade --install ask {{ .Chart.Name }} -n {{ .Release.Namespace }} --create-namespace \
+     --set services.web.tag=<sha> --set services.api.tag=<sha>
+
+3) Watch rollout:
+   kubectl rollout status deploy/ask-the-docs-web -n {{ .Release.Namespace }}
+   kubectl get hpa -n {{ .Release.Namespace }}

@@ -1,0 +1,15 @@
+{{- range $name, $svc := .Values.services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ask-the-docs-{{ $name }}
+  labels:
+    app: ask-the-docs-{{ $name }}
+spec:
+  selector:
+    app: ask-the-docs-{{ $name }}
+  ports:
+    - port: {{ $svc.port }}
+      targetPort: {{ $svc.port }}
+{{- end }}
